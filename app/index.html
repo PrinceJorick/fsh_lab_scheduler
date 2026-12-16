@@ -14,7 +14,8 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <script>
             // Redirect to dashboard if already logged in
-            if (localStorage.getItem('fsh_token')) {
+            // Needs both, or the dashboard bounces back here in a loop
+            if (localStorage.getItem('fsh_token') && localStorage.getItem('fsh_user_email')) {
                 window.location.replace('dashboard.html');
             }
         </script>

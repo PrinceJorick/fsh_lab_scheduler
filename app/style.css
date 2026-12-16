@@ -117,17 +117,21 @@ nav img[src*="fsh_logo"] {
     min-height: 100vh;
 }
 
-.content h1 {
-    font-size: clamp(2rem, 4vw, 2.5rem);
-    margin-bottom: 15px;
-    line-height: 1.2;
+.content > h1 {
+    font-size: clamp(1.875rem, 3.2vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    text-wrap: balance;
 }
 
-.content h2 {
+.content > h2 {
     color: var(--secondary-text);
     font-weight: 400;
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    margin-bottom: 40px;
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    line-height: 1.4;
+    margin-bottom: 36px;
 }
 
 .content p{
@@ -162,7 +166,12 @@ nav img[src*="fsh_logo"] {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    gap: 20px;
+    gap: 12px;
+}
+
+#selection-view > p {
+    margin: 0;
+    font-size: 14px;
 }
 
 /* ============================================================================
@@ -170,32 +179,37 @@ nav img[src*="fsh_logo"] {
    ============================================================================ */
 
 .toggle {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
     background: var(--hover-bg);
     border: 1px solid var(--border-color);
-    border-radius: 30px;
-    padding: 5px;
-    margin-top: 10px;
-    isolation: isolate;
+    border-radius: 50px;
+    padding: 4px;
+    margin-bottom: 8px;
 }
 
 .toggle button {
-    min-width: 100px;
-    padding: 10px 25px;
-    font-size: clamp(13px, 1.5vw, 14px);
-    font-weight: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 116px;
+    height: 40px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
     background: transparent;
     border: none;
     cursor: pointer;
-    border-radius: 25px;
+    border-radius: 50px;
     color: var(--text-color);
-    transition: all 0.3s ease; 
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 
 .toggle button:hover {
     background-color: var(--button-bg);
     color: var(--button-text);
-    transform: translateY(-1px);
 }
 
 .toggle button:active {
@@ -497,7 +511,7 @@ nav img[src*="fsh_logo"] {
 
 .lab-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 30px;
 }
 
@@ -1607,5 +1621,42 @@ body.demo-active {
     .demo-banner::before {
         content: "Demo";
         font-weight: 600;
+    }
+}
+
+/* Tablet: keep the left gutter for the menu button, relax the right one */
+@media (min-width: 769px) and (max-width: 1100px) {
+    .main-content,
+    .lab-header,
+    .mail-header,
+    .profile-header {
+        padding-right: 40px;
+    }
+}
+
+/* Login: stack image above the form on phones and portrait tablets */
+@media (max-width: 1024px) and (orientation: portrait), (max-width: 768px) {
+    .main-container {
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+        min-height: 100svh;
+    }
+
+    .image-container {
+        flex: none;
+        width: 100%;
+        height: 34svh;
+        padding: 0;
+    }
+
+    .image-container img {
+        border-radius: 0 0 28px 28px;
+    }
+
+    .content {
+        flex: none;
+        min-height: auto;
+        justify-content: flex-start;
+        padding: 40px 24px 56px;
     }
 }

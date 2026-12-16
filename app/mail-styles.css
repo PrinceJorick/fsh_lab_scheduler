@@ -17,21 +17,20 @@
    ============================================================================ */
 
 .mail-tabs {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
+    margin-bottom: 24px;
 }
 
 .mail-tab {
-    flex: 1;
-    min-width: 150px;
-    padding: 15px 20px;
+    min-width: 0;
+    padding: 12px 16px;
     background: var(--card-bg);
-    border: 2px solid transparent;
-    border-radius: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -43,8 +42,10 @@
 
 .mail-tab:hover {
     background: var(--hover-bg);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.mail-tab:active {
+    transform: scale(0.98);
 }
 
 .mail-tab.active {
@@ -474,14 +475,16 @@
    RESPONSIVE DESIGN
    ============================================================================ */
 
+@media (min-width: 769px) and (max-width: 1100px) {
+    .mail-tabs {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 @media (max-width: 768px) {
 
     .mail-tabs {
-        flex-direction: column;
-    }
-
-    .mail-tab {
-        width: 100%;
+        grid-template-columns: 1fr 1fr;
     }
 
     .message-header {
