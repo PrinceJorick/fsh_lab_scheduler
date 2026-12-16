@@ -130,13 +130,35 @@ function generateId() { return `${Date.now()}-${Math.random().toString(36).slice
 function validateEmail(e) { return typeof e === 'string' && /^[a-z0-9._%+-]+@firstasia\.edu\.ph$/i.test(e); }
 function validatePassword(p) { return typeof p === 'string' && p.length >= 6; }
 const LABS = ['Computer Laboratory 1', 'Computer Laboratory 2', 'Biology Laboratory', 'General Science Laboratory', 'Physics Laboratory'];
-const SLOTS = ['07:00 AM - 08:00 AM', '08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '11:00 AM - 12:00 PM', '01:00 PM - 02:00 PM', '02:00 PM - 03:00 PM', '03:00 PM - 04:00 PM', '04:00 PM - 05:00 PM', '05:00 PM - 06:00 PM'];
+// Custom ranges like "09:30 AM - 11:00 AM": 30-minute steps, 7 AM to 6 PM,
+// never across the 12-1 PM lunch break. Mirrors app/time-range.js.
+function parseSlot(slot) {
+    const m = /^(\d{2}):(\d{2}) (AM|PM) - (\d{2}):(\d{2}) (AM|PM)$/.exec(String(slot || ''));
+    if (!m) return null;
+    const t = (h, mm, ap) => ((Number(h) % 12) + (ap === 'PM' ? 12 : 0)) * 60 + Number(mm);
+    return [t(m[1], m[2], m[3]), t(m[4], m[5], m[6])];
+}
+function validSlot(slot) {
+    const r = parseSlot(slot);
+    return !!r && r[0] >= 420 && r[1] <= 1080 && r[0] < r[1] && r[0] % 30 === 0 && r[1] % 30 === 0
+        && !(r[0] < 780 && 720 < r[1]);
+}
+function slotsOverlap(a, b) {
+    const x = parseSlot(a), y = parseSlot(b);
+    return !!x && !!y && x[0] < y[1] && y[0] < x[1];
+}
+async function findOverlap(env, lab, date, timeSlot, ignoreId = '') {
+    const { results } = await env.DB.prepare(
+        `SELECT id, time_slot FROM reservations WHERE lab = ? AND date = ? AND status != 'declined' AND id != ?`
+    ).bind(lab, date, ignoreId).all();
+    return (results || []).some(r => slotsOverlap(r.time_slot, timeSlot));
+}
 function escapeHTML(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function validReservation(body, includeLab = true) {
     const { lab, date, timeSlot, teacherName, subject, grade, students, purpose } = body;
-    return (!includeLab || LABS.includes(lab)) && /^\d{4}-\d{2}-\d{2}$/.test(date || '') && SLOTS.includes(timeSlot)
+    return (!includeLab || LABS.includes(lab)) && /^\d{4}-\d{2}-\d{2}$/.test(date || '') && validSlot(timeSlot)
         && typeof teacherName === 'string' && teacherName.trim().length > 0 && teacherName.length <= 120
         && typeof subject === 'string' && subject.trim().length > 0 && subject.length <= 100
         && ['11', '12'].includes(String(grade)) && Number.isInteger(Number(students)) && Number(students) >= 1 && Number(students) <= 50
@@ -523,12 +545,8 @@ async function handleCreateReservation(request, env) {
     if (!validReservation(body))
         return json({ success: false, message: 'Check the room, date, time, and reservation details.' }, 400, request);
 
-    const conflict = await env.DB.prepare(
-        `SELECT id FROM reservations WHERE lab = ? AND date = ? AND time_slot = ? AND status != 'declined'`
-    ).bind(lab, date, timeSlot).first();
-
-    if (conflict)
-        return json({ success: false, message: 'This time slot is already reserved. Please choose another.' }, 409, request);
+    if (await findOverlap(env, lab, date, timeSlot))
+        return json({ success: false, message: 'Part of this time is already reserved. Please choose another.' }, 409, request);
 
     const id = generateId();
     await env.DB.prepare(
@@ -624,11 +642,8 @@ async function handleUpdateReservation(request, env, id) {
             return json({ success: false, message: 'Check the date, time, and reservation details.' }, 400, request);
 
         // Check for conflicts (excluding this reservation)
-        const conflict = await env.DB.prepare(
-            `SELECT id FROM reservations WHERE lab = ? AND date = ? AND time_slot = ? AND status != 'declined' AND id != ?`
-        ).bind(reservation.lab, date, timeSlot, id).first();
-        if (conflict)
-            return json({ success: false, message: 'That time slot is already taken. Please choose another.' }, 409, request);
+        if (await findOverlap(env, reservation.lab, date, timeSlot, id))
+            return json({ success: false, message: 'Part of that time is already taken. Please choose another.' }, 409, request);
 
         await env.DB.prepare(
             `UPDATE reservations SET date = ?, time_slot = ?, teacher_name = ?, subject = ?, grade = ?, students = ?, purpose = ?, status = 'pending', updated_at = CURRENT_TIMESTAMP WHERE id = ?`

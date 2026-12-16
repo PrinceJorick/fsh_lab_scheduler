@@ -398,13 +398,6 @@ function getTimeAgo(dateString) {
     return formatDate(dateString);
 }
 
-const TIME_SLOTS_MAIL = [
-    '07:00 AM - 08:00 AM','08:00 AM - 09:00 AM','09:00 AM - 10:00 AM',
-    '10:00 AM - 11:00 AM','11:00 AM - 12:00 PM','01:00 PM - 02:00 PM',
-    '02:00 PM - 03:00 PM','03:00 PM - 04:00 PM','04:00 PM - 05:00 PM',
-    '05:00 PM - 06:00 PM'
-];
-
 async function openEditModalFromMail(reservationId, labName) {
     // Fetch the reservation data first
     let r = null;
@@ -454,10 +447,8 @@ async function openEditModalFromMail(reservationId, labName) {
                         min="${new Date().toISOString().split('T')[0]}" style="margin:0;">
                 </div>
                 <div>
-                    <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Time Slot</label>
-                    <select id="mail-edit-timeslot" class="login-input" required style="margin:0;">
-                        ${TIME_SLOTS_MAIL.map(s => `<option value="${s}" ${s === r.timeSlot ? 'selected' : ''}>${s}</option>`).join('')}
-                    </select>
+                    <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Time</label>
+                    ${fshTime.selectsHtml('mail-edit-time', r.timeSlot, 'class="login-input" style="margin:0;"')}
                 </div>
                 <div>
                     <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Teacher's Name</label>
@@ -516,13 +507,17 @@ async function openEditModalFromMail(reservationId, labName) {
 
     document.getElementById('mail-edit-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!fshTime.valid(fshTime.readSelects('mail-edit-time'))) {
+            alert('End time must be after the start time, and a booking cannot span the 12:00–1:00 PM lunch break.');
+            return;
+        }
         const submitBtn = document.getElementById('mail-edit-submit');
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
 
         try {
             const data = await mailApiCall(`/api/reservations/${reservationId}`, 'PATCH', {
                 date:        document.getElementById('mail-edit-date').value,
-                timeSlot:    document.getElementById('mail-edit-timeslot').value,
+                timeSlot:    fshTime.readSelects('mail-edit-time'),
                 teacherName: document.getElementById('mail-edit-teacher').value,
                 subject:     document.getElementById('mail-edit-subject').value,
                 grade:       document.getElementById('mail-edit-grade').value,

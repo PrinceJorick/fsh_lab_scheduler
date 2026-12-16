@@ -1021,40 +1021,147 @@ nav img[src*="fsh_logo"] {
 }
 
 .time-slots-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
-.time-slot {
-    padding: 15px;
-    border: 2px solid var(--border-color);
-    border-radius: 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: clamp(13px, 1.5vw, 14px);
-    background: var(--card-bg);
-    color: var(--text-color);
-}
-
-.time-slot:hover:not(.disabled) {
-    border-color: var(--text-color);
-    transform: translateY(-2px);
-}
-
-.time-slot.selected {
-    background: var(--button-bg);
-    color: var(--button-text);
-    border-color: var(--button-bg);
-}
-
-.time-slot.disabled {
+.time-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 12px;
     background: var(--hover-bg);
     color: var(--secondary-text);
-    cursor: not-allowed;
-    opacity: 0.6;
+    font-size: 14px;
+    line-height: 1.45;
 }
+
+.time-readout strong {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.time-hint-sub {
+    display: block;
+    font-size: 12px;
+}
+
+.time-clear {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.time-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.time-group-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--secondary-text);
+}
+
+.time-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+}
+
+.time-cell {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color var(--dur-fast, 150ms) ease, border-color var(--dur-fast, 150ms) ease,
+                color var(--dur-fast, 150ms) ease, transform var(--dur-fast, 150ms) ease;
+}
+
+.time-cell:hover:not([disabled]):not(.selected) {
+    border-color: var(--text-color);
+}
+
+.time-cell.selected {
+    background: var(--button-bg);
+    border-color: var(--button-bg);
+    color: var(--button-text);
+    font-weight: 600;
+}
+
+.time-cell.booked {
+    background: repeating-linear-gradient(135deg, var(--hover-bg) 0 6px, transparent 6px 12px);
+    color: var(--secondary-text);
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.time-cell[disabled]:not(.booked) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.time-cell.highlight {
+    box-shadow: 0 0 0 3px var(--text-color);
+}
+
+.time-break {
+    padding: 8px 0;
+    border-top: 1px dashed var(--border-color);
+    border-bottom: 1px dashed var(--border-color);
+    color: var(--secondary-text);
+    font-size: 12px;
+    text-align: center;
+}
+
+.time-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    color: var(--secondary-text);
+    font-size: 12px;
+}
+
+.time-legend .key {
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.time-legend .key:first-child { margin-left: 0; }
+.time-legend .key.booked { background: repeating-linear-gradient(135deg, var(--hover-bg) 0 3px, transparent 3px 6px); }
+.time-legend .key.picked { background: var(--button-bg); border-color: var(--button-bg); }
+
+.time-range-selects {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.time-range-selects select { flex: 1; min-width: 0; }
+.time-range-selects span { color: var(--secondary-text); font-size: 14px; }
 
 /* ============================================================================
    RESERVATION FORM
@@ -1351,9 +1458,6 @@ nav img[src*="fsh_logo"] {
         gap: 8px;
     }
     
-    .time-slots-grid {
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    }
 }
 
 @media screen and (max-width: 768px) {
@@ -1456,10 +1560,6 @@ nav img[src*="fsh_logo"] {
         font-size: 48px !important;
     }
 
-    .time-slots-grid {
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 10px;
-    }
 
     .reservation-header {
         flex-direction: column;
@@ -1476,8 +1576,8 @@ nav img[src*="fsh_logo"] {
         font-size: 14px;
     }
 
-    .time-slots-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .time-cells {
+        grid-template-columns: repeat(4, 1fr);
     }
 
     #login-view,
@@ -1558,7 +1658,7 @@ body.demo-active {
 .enter-btn:active,
 .back-btn:active,
 .toggle button:active,
-.time-slot:active,
+.time-cell:not([disabled]):active,
 .calendar-day:not(.past):active,
 .demo-controls button:active,
 .menu-toggle:active,

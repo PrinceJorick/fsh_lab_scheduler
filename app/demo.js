@@ -74,8 +74,8 @@
       return result({ success: true, reservations: data.reservations.filter(item => (!lab || item.lab === lab) && (role() === 'Admin' || item.status === 'approved' || item.requester === current.email)) });
     }
     if (path === '/api/reservations' && method === 'POST') {
-      if (data.reservations.some(item => item.lab === body.lab && item.date === body.date && item.timeSlot === body.timeSlot && item.status !== 'declined'))
-        return result({ success: false, message: 'This time slot is already reserved. Please choose another.' }, 409);
+      if (data.reservations.some(item => item.lab === body.lab && item.date === body.date && (window.fshTime ? fshTime.overlaps(item.timeSlot, body.timeSlot) : item.timeSlot === body.timeSlot) && item.status !== 'declined'))
+        return result({ success: false, message: 'Part of this time is already reserved. Please choose another.' }, 409);
       const id = `demo-${Date.now()}`;
       data.reservations.unshift({ ...body, id, requester: current.email, status: 'pending', createdAt: new Date().toISOString(), students: Number(body.students) });
       data.notifications.unshift({ id: `note-${id}`, type: 'request', reservationId: id, from: current.email, to: emailFor('Admin'), subject: `New Lab Request: ${body.lab}`, message: `${body.teacherName} requested ${body.lab}.`, lab: body.lab, date: body.date, timeSlot: body.timeSlot, status: 'pending', read: false, createdAt: new Date().toISOString() });

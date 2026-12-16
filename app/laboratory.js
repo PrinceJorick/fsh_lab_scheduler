@@ -18,19 +18,10 @@ let reservationsCache = []; // local cache updated by polling
 let pollingInterval = null;
 let adminSelectedDate = null; // tracks which date admin is viewing (null = all)
 
-// Time slots available for reservation
-const TIME_SLOTS = [
-    '07:00 AM - 08:00 AM',
-    '08:00 AM - 09:00 AM',
-    '09:00 AM - 10:00 AM',
-    '10:00 AM - 11:00 AM',
-    '11:00 AM - 12:00 PM',
-    '01:00 PM - 02:00 PM',
-    '02:00 PM - 03:00 PM',
-    '03:00 PM - 04:00 PM',
-    '04:00 PM - 05:00 PM',
-    '05:00 PM - 06:00 PM'
-];
+// Range being picked on the timeline (minutes since midnight)
+let rangeStart = null;
+let rangeEnd   = null;
+let rangeOpen  = false; // true after the first tap, waiting for an end time
 
 // ============================================================================
 // API HELPER
@@ -149,10 +140,11 @@ function hasReservations(date) {
     }
 }
 
-function isSlotReserved(date, timeSlot) {
+function isSlotReserved(date, timeSlot, ignoreId = null) {
     return reservationsCache.some(r =>
+        r.id !== ignoreId &&
         r.date === date &&
-        r.timeSlot === timeSlot &&
+        fshTime.overlaps(r.timeSlot, timeSlot) &&
         r.lab === currentLab &&
         (r.status === 'approved' || r.status === 'pending')
     );
@@ -182,40 +174,63 @@ function renderTimeSlots() {
     const container = document.getElementById('time-slots');
     if (!container) return;
 
-    container.innerHTML = '';
+    const cell = m => {
+        const busy  = selectedDate && isSlotReserved(selectedDate, fshTime.format(m, m + fshTime.STEP));
+        const inSel = rangeStart !== null && m >= rangeStart && m < rangeEnd;
+        const cls   = ['time-cell', busy && 'booked', inSel && 'selected',
+                       inSel && m === rangeStart && 'range-start', inSel && m + fshTime.STEP === rangeEnd && 'range-end']
+                       .filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-min="${m}" ${busy || !selectedDate ? 'disabled' : ''}
+            aria-pressed="${inSel}" aria-label="${fshTime.label(m)}${busy ? ', booked' : ''}">${fshTime.label(m).replace(/ (AM|PM)$/, '')}</button>`;
+    };
+    const steps = fshTime.steps();
+    const group = (title, list) => `<div class="time-group"><span class="time-group-label">${title}</span>
+        <div class="time-cells">${list.map(cell).join('')}</div></div>`;
 
-    TIME_SLOTS.forEach(slot => {
-        const slotEl = document.createElement('div');
-        slotEl.className = 'time-slot';
+    let hint;
+    if (!selectedDate)         hint = 'Pick a date first.';
+    else if (rangeStart === null) hint = 'Tap a start time, then tap an end time. Each block is 30 minutes.';
+    else hint = `<strong>${fshTime.label(rangeStart)} – ${fshTime.label(rangeEnd)}</strong> · ${fshTime.duration(rangeStart, rangeEnd)}`
+        + (rangeOpen ? ' <span class="time-hint-sub">Tap a later block to extend</span>' : '');
 
-        const isReserved = selectedDate && isSlotReserved(selectedDate, slot);
+    container.innerHTML = `
+        <div class="time-readout" aria-live="polite">
+            <span>${hint}</span>
+            ${rangeStart !== null ? '<button type="button" class="time-clear">Clear</button>' : ''}
+        </div>
+        ${group('Morning', steps.filter(m => m < fshTime.BREAK[0]))}
+        <div class="time-break">Lunch break · 12:00 – 1:00 PM</div>
+        ${group('Afternoon', steps.filter(m => m >= fshTime.BREAK[1]))}
+        <div class="time-legend"><span class="key free"></span>Free<span class="key booked"></span>Booked<span class="key picked"></span>Your pick</div>`;
 
-        if (isReserved) {
-            slotEl.classList.add('reserved');
-            slotEl.innerHTML = `${slot} <span style="font-size:11px;color:#ef4444;">(Reserved)</span>`;
-            slotEl.style.cursor  = 'not-allowed';
-            slotEl.style.opacity = '0.6';
-        } else {
-            slotEl.textContent = slot;
-            slotEl.onclick = () => selectTimeSlot(slot, slotEl);
-        }
-
-        container.appendChild(slotEl);
-    });
+    container.querySelectorAll('.time-cell:not([disabled])').forEach(btn =>
+        btn.addEventListener('click', () => selectTimeCell(Number(btn.dataset.min))));
+    container.querySelector('.time-clear')?.addEventListener('click', clearTimeRange);
 }
 
-function selectTimeSlot(slot, element) {
-    if (!selectedDate) { alert('Please select a date first'); return; }
-
-    if (isSlotReserved(selectedDate, slot)) {
-        alert('This time slot is already reserved. Please choose another time slot.');
-        return;
-    }
-
-    document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
-    element.classList.add('selected');
-    selectedTimeSlot = slot;
+function clearTimeRange() {
+    rangeStart = rangeEnd = selectedTimeSlot = null;
+    rangeOpen = false;
+    renderTimeSlots();
     updateFormState();
+}
+
+// First tap starts a 30-minute range; a later tap extends it to that block
+// when every block in between is free. Anything else starts over.
+function selectTimeCell(m) {
+    if (!selectedDate) return;
+    const end = m + fshTime.STEP;
+    const canExtend = rangeOpen && rangeStart !== null && m >= rangeStart
+        && !fshTime.crossesBreak(rangeStart, end)
+        && !isSlotReserved(selectedDate, fshTime.format(rangeStart, end));
+
+    if (canExtend) { rangeEnd = end; rangeOpen = false; }
+    else           { rangeStart = m; rangeEnd = end; rangeOpen = true; }
+
+    selectedTimeSlot = fshTime.format(rangeStart, rangeEnd);
+    renderTimeSlots();
+    updateFormState();
+    document.querySelector(`.time-cell[data-min="${m}"]`)?.focus({ preventScroll: true });
 }
 
 async function handleReservationSubmit(e) {
@@ -229,10 +244,8 @@ async function handleReservationSubmit(e) {
     // Re-check conflict with latest data before submitting
     await fetchReservations();
     if (isSlotReserved(selectedDate, selectedTimeSlot)) {
-        alert('This time slot was just reserved by someone else. Please select a different time slot.');
-        renderTimeSlots();
-        selectedTimeSlot = null;
-        updateFormState();
+        alert('Part of this time was just reserved by someone else. Please pick a different time.');
+        clearTimeRange();
         return;
     }
 
@@ -275,10 +288,8 @@ async function handleReservationSubmit(e) {
 function resetReservationForm() {
     document.getElementById('reservation-form')?.reset();
     selectedDate     = null;
-    selectedTimeSlot = null;
     document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
-    document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
-    updateFormState();
+    clearTimeRange();
 }
 
 // ============================================================================
@@ -402,10 +413,8 @@ function openEditModal(reservationId) {
                         min="${new Date().toISOString().split('T')[0]}" style="margin:0;">
                 </div>
                 <div>
-                    <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Time Slot</label>
-                    <select id="edit-timeslot" class="login-input" required style="margin:0;">
-                        ${TIME_SLOTS.map(slot => `<option value="${slot}" ${slot === r.timeSlot ? 'selected' : ''}>${slot}</option>`).join('')}
-                    </select>
+                    <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Time</label>
+                    ${fshTime.selectsHtml('edit-time', r.timeSlot, 'class="login-input" style="margin:0;"')}
                 </div>
                 <div>
                     <label style="font-size:13px; font-weight:500; color:var(--secondary-text); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px;">Teacher's Name</label>
@@ -475,19 +484,16 @@ async function handleEditSubmit(e, reservationId) {
     e.preventDefault();
 
     const newDate     = document.getElementById('edit-date').value;
-    const newTimeSlot = document.getElementById('edit-timeslot').value;
+    const newTimeSlot = fshTime.readSelects('edit-time');
 
-    // Check for conflicts (excluding this reservation itself)
-    const conflict = reservationsCache.some(r =>
-        r.id !== reservationId &&
-        r.date === newDate &&
-        r.timeSlot === newTimeSlot &&
-        r.lab === currentLab &&
-        (r.status === 'approved' || r.status === 'pending')
-    );
+    if (!fshTime.valid(newTimeSlot)) {
+        alert('End time must be after the start time, and a booking cannot span the 12:00–1:00 PM lunch break.');
+        return;
+    }
 
-    if (conflict) {
-        alert('That date and time slot is already taken. Please choose a different one.');
+    // Check for overlaps (excluding this reservation itself)
+    if (isSlotReserved(newDate, newTimeSlot, reservationId)) {
+        alert('Part of that time is already taken. Please choose a different time.');
         return;
     }
 
@@ -854,9 +860,7 @@ function handleDateSelect(dateStr, dayEl) {
     document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
     dayEl.classList.add('selected');
     selectedDate     = dateStr;
-    selectedTimeSlot = null;
-    renderTimeSlots();
-    updateFormState();
+    clearTimeRange();
 }
 
 function handleAdminDateClick(dateStr, dayEl) {
@@ -896,7 +900,7 @@ function showAdminDayReservations(dateStr, reservations) {
     }
 
     reservations
-        .sort((a, b) => a.timeSlot.localeCompare(b.timeSlot))
+        .sort((a, b) => (fshTime.parse(a.timeSlot)?.[0] ?? 0) - (fshTime.parse(b.timeSlot)?.[0] ?? 0))
         .forEach(r => container.appendChild(createReservationItem(r)));
 }
 
@@ -974,12 +978,13 @@ function highlightDateFromMail(dateString, timeSlot) {
 
         if (timeSlot) {
             setTimeout(() => {
-                document.querySelectorAll('.time-slot').forEach(slot => {
-                    if (slot.textContent.includes(timeSlot)) {
-                        slot.scrollIntoView({ behavior:'smooth', block:'center' });
-                        slot.style.boxShadow = '0 0 0 3px #081316, 0 0 20px rgba(8,19,22,0.5)';
-                        setTimeout(() => { slot.style.boxShadow = ''; }, 3000);
-                    }
+                const range = fshTime.parse(timeSlot);
+                const cells = [...document.querySelectorAll('.time-cell')]
+                    .filter(c => range && +c.dataset.min >= range[0] && +c.dataset.min < range[1]);
+                cells[0]?.scrollIntoView({ behavior:'smooth', block:'center' });
+                cells.forEach(c => {
+                    c.classList.add('highlight');
+                    setTimeout(() => c.classList.remove('highlight'), 3000);
                 });
             }, 500);
         }

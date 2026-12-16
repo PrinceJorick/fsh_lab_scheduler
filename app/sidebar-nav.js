@@ -47,11 +47,11 @@ function buildSidebar(page) {
     nav.innerHTML = `
         <div class="sidebar">
             <div class="sidebar-top">
-                <button type="button" class="sidebar-close" aria-label="Close menu">${icon('close')}</button>
                 <a class="sidebar-brand" href="dashboard.html">
                     <img class="sidebar-logo" src="../public/fsh_logo_colored.png" alt="">
                     <span>FSH Lab<br>Scheduler</span>
                 </a>
+                <button type="button" class="sidebar-close" aria-label="Close menu">${icon('close')}</button>
             </div>
             <ul class="sidebar-links">
                 <li><a class="sidebar-link" href="dashboard.html"${current('dashboard')}>${icon('home')}Dashboard</a></li>
