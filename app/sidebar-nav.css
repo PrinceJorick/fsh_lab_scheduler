@@ -140,7 +140,7 @@
     width: var(--sidebar-width);
     max-width: 86vw;
     height: 100svh;
-    padding: 28px 20px 20px;
+    padding: 45px 20px 20px;
     background: var(--nav-bg);
     border-right: 1px solid var(--border-color, #e0e0e0);
     box-shadow: 0 0 40px var(--shadow-hover);
@@ -173,19 +173,20 @@
 
 .sidebar-top {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    align-items: flex-start;
+    gap: 16px;
+    /* Close button lands exactly where the menu button was (left 60px, top 45px) */
+    margin-left: 40px;
 }
 
 .sidebar-close {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
-    border: none;
-    border-radius: 10px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
     background: transparent;
     color: var(--secondary-text);
     cursor: pointer;
@@ -405,7 +406,7 @@
         height: auto;
         max-height: 100svh;
         overflow-y: auto;
-        padding: 24px 20px 20px;
+        padding: 20px 20px 20px;
         border-right: none;
         border-bottom: 1px solid var(--border-color, #e0e0e0);
         border-radius: 0 0 20px 20px;
@@ -419,6 +420,11 @@
 
     .sidebar-footer {
         margin-top: 0;
+    }
+
+    /* Menu button sits at 20px/20px on phones */
+    .sidebar-top {
+        margin-left: 0;
     }
 
     /* Header buttons sit inside the dark header */
