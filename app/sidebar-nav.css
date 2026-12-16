@@ -1,8 +1,8 @@
 /* ============================================================================
-   COLLAPSIBLE SIDEBAR NAVIGATION WITH PULL TAB
+   SIDEBAR NAVIGATION, MENU BUTTON, NOTIFICATIONS BUTTON
+   The sidebar markup is built by sidebar-nav.js so every page shares it.
    ============================================================================ */
 
-/* Dark mode variables */
 :root {
     --bg-color: #ffffff;
     --text-color: #081316;
@@ -14,286 +14,117 @@
     --shadow: rgba(0, 0, 0, 0.05);
     --shadow-hover: rgba(0, 0, 0, 0.12);
     --icon-inner: #ffffff;
+    --sidebar-width: 264px;
 }
 
 [data-theme="dark"] {
     --bg-color: #1a1a1a;
     --text-color: #ffffff;
     --secondary-text: #b0b0b0;
-    --nav-bg: #2a2a2a;
+    --nav-bg: #222222;
     --card-bg: #2a2a2a;
     --input-border: #ffffff;
-    --hover-bg: #3a3a3a;
+    --hover-bg: #333333;
     --shadow: rgba(0, 0, 0, 0.3);
     --shadow-hover: rgba(0, 0, 0, 0.5);
     --icon-inner: #2a2a2a;
 }
 
-/* Inline SVG icons — match hamburger menu aesthetic */
-.nav-icon {
-    color: var(--text-color);
-    display: block;
+/* Line icons share one size and stroke */
+.icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-/* Profile section with label */
-.profile-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-}
+/* ============================================================================
+   HEADER BUTTONS (menu + notifications) — sit on the dark page header
+   ============================================================================ */
 
-.profile-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 3px solid var(--text-color);
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    padding: 8px;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
-
-.profile-link:hover {
-    background: var(--hover-bg);
-    transform: scale(1.05);
-}
-
-.profile-link img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.profile-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-color);
-    text-align: center;
-}
-
-/* Mail/Notifications Button - Top right corner */
+.menu-toggle,
 .mail-button {
     position: absolute;
-    top: 38px;
-    right: 60px;
-    z-index: 98;
-    background: transparent;
-    border: none;
-    width: 54px;
-    height: 62px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    padding: 4px;
-}
-
-.mail-button:hover {
-    transform: scale(1.05);
-}
-
-.mail-button img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.mail-button i {
-    display: none;
-}
-
-.notification-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    background: #ef4444;
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 10px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 0 5px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.1);
-    }
-}
-
-/* Theme Toggle in Sidebar */
-.theme-toggle-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-}
-
-.theme-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--hover-bg);
-    border: 2px solid var(--text-color);
-    border-radius: 50px;
-    padding: 4px;
-    width: 60px;
-    height: 30px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-.theme-toggle:hover {
-    transform: scale(1.05);
-    box-shadow: 0 2px 8px var(--shadow);
-}
-
-.theme-toggle-slider {
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    background: linear-gradient(135deg, #081316 0%, #2a3a3f 100%);
-    border-radius: 50%;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    left: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-[data-theme="dark"] .theme-toggle-slider {
-    left: calc(100% - 25px);
-    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
-}
-
-.theme-toggle-slider i {
-    font-size: 11px;
-    color: white;
-    transition: all 0.3s ease;
-}
-
-[data-theme="dark"] .theme-toggle-slider i {
-    color: #081316;
-}
-
-.theme-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-color);
-    text-align: center;
-}
-
-
-/* Hamburger Menu Button - Minimalist Design */
-.menu-toggle {
-    position: absolute;
     top: 45px;
-    left: 60px;
     z-index: 100;
-    background: transparent;
-    border: 3px solid var(--text-color);
-    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 44px;
     height: 44px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 0;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--dur-fast, 150ms) ease, border-color var(--dur-fast, 150ms) ease, transform var(--dur-fast, 150ms) ease;
 }
 
-/* Force white hamburger on laboratory, mail, and profile pages (desktop only) */
-@media (min-width: 769px) {
-    body[data-page="laboratory"] .menu-toggle,
-    body[data-page="mail"] .menu-toggle,
-    body[data-page="profile"] .menu-toggle {
-        border-color: white;
-    }
-
-    body[data-page="laboratory"] .menu-toggle i,
-    body[data-page="mail"] .menu-toggle i,
-    body[data-page="profile"] .menu-toggle i {
-        color: white;
-    }
-
-    body[data-page="laboratory"] .menu-toggle:hover,
-    body[data-page="mail"] .menu-toggle:hover,
-    body[data-page="profile"] .menu-toggle:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: white;
-    }
-
-    body[data-page="laboratory"] .mail-button .nav-icon,
-    body[data-page="mail"] .mail-button .nav-icon,
-    body[data-page="profile"] .mail-button .nav-icon {
-        color: white;
-    }
-
-    body[data-page="laboratory"] .mail-button:hover,
-    body[data-page="mail"] .mail-button:hover,
-    body[data-page="profile"] .mail-button:hover {
-        background: rgba(255, 255, 255, 0.1);
-    }
+.menu-toggle {
+    left: 60px;
 }
 
-.menu-toggle:hover {
-    background: var(--hover-bg);
-    transform: scale(1.05);
-    border-color: var(--text-color);
+.mail-button {
+    right: 60px;
 }
 
-.menu-toggle i {
-    color: var(--text-color);
-    font-size: 20px;
-    transition: all 0.3s ease;
+.menu-toggle:hover,
+.mail-button:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
-/* Hide hamburger menu when sidebar is open */
 .menu-toggle.active {
     opacity: 0;
     pointer-events: none;
 }
 
-/* Dark mode glow effects for sidebar logo */
-[data-theme="dark"] .dash-nav img[src*="fsh_logo"] {
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-}
-
-.tab-text {
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
     display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px #0d1d21;
+    animation: fsh-badge-in var(--dur-base, 240ms) var(--ease-out, ease) both;
 }
 
+[data-theme="dark"] .notification-badge {
+    box-shadow: 0 0 0 2px #161616;
+}
 
-/* Sidebar Overlay */
+@keyframes fsh-badge-in {
+    from { transform: scale(0.6); opacity: 0; }
+}
+
+/* ============================================================================
+   SIDEBAR
+   ============================================================================ */
+
 .sidebar-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
+    inset: 0;
     z-index: 999;
+    background: rgba(8, 19, 22, 0.45);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
+    transition: opacity var(--dur-base, 240ms) ease, visibility var(--dur-base, 240ms) ease;
 }
 
 .sidebar-overlay.active {
@@ -301,218 +132,255 @@
     visibility: visible;
 }
 
-/* Desktop styles - Collapsible Sidebar */
-@media (min-width: 769px) {
-    .dash-nav {
-        position: fixed;
-        top: 0;
-        left: -160px;
-        width: 160px;
-        height: 100svh; /* scales to actual visible browser height */
-        background-color: var(--nav-bg);
-        box-shadow: 2px 0 10px var(--shadow);
-        z-index: 1000;
-        padding: 30px 15px 15px;
-        transition: left 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    .dash-nav.active {
-        left: 0;
-    }
-
-    .dash-nav nav {
-        position: static;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 25px;
-        padding: 0;
-        flex: 1;           /* fill available height */
-        min-height: 0;     /* allow shrinking */
-        overflow: hidden;
-    }
-
-    .dash-nav img[src*="fsh_logo"] {
-        width: 50px;
-        height: 50px;
-        object-fit: contain;
-        margin-bottom: 15px;
-        flex-shrink: 0;
-        content: url('../public/fsh_logo_colored.png');
-    }
-
-    .nav-right {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        margin-top: auto;
-        padding-top: 15px;
-        padding-bottom: 5px;
-        border-top: 1px solid var(--hover-bg);
-        flex-shrink: 0;    /* never compress nav-right out of view */
-    }
-
-    #user-display {
-        font-size: 13px;
-        font-weight: 500;
-        text-align: center;
-        word-break: break-word;
-        color: var(--text-color);
-    }
-
-    .profile-link {
-        width: 45px;
-        height: 45px;
-    }
-
-    .dashboard-container {
-        padding-left: 0;
-        padding-top: 0;
-    }
-
-    .profile-header,
-    .lab-header {
-        margin-left: 0;
-    }
+.dash-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: var(--sidebar-width);
+    max-width: 86vw;
+    height: 100svh;
+    padding: 24px 16px 16px;
+    background: var(--nav-bg);
+    border-right: 1px solid var(--border-color, #e0e0e0);
+    box-shadow: 0 0 40px var(--shadow-hover);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform var(--dur-page, 360ms) var(--ease-out, ease), visibility 0s linear var(--dur-page, 360ms);
 }
 
-/* Mobile styles */
+.dash-nav.active {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--dur-page, 360ms) var(--ease-out, ease), visibility 0s;
+}
+
+.dash-nav nav {
+    position: static;
+    height: 100%;
+    padding: 0;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 24px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.sidebar-brand span {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.sidebar-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+/* The colored logo needs a light tile to stay legible on dark surfaces */
+[data-theme="dark"] .sidebar-logo,
+[data-theme="dark"] nav img[src*="fsh_logo"] {
+    padding: 5px;
+    background: #ffffff;
+    border-radius: 12px;
+    filter: none;
+}
+
+.sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    list-style: none;
+}
+
+.sidebar-link,
+.sidebar-theme,
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--secondary-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast, 150ms) ease, color var(--dur-fast, 150ms) ease;
+}
+
+.sidebar-link:hover,
+.sidebar-theme:hover,
+.sidebar-profile:hover {
+    background: var(--hover-bg);
+    color: var(--text-color);
+}
+
+.sidebar-link[aria-current="page"] {
+    background: var(--hover-bg);
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.sidebar-link .notification-badge {
+    position: static;
+    margin-left: auto;
+    box-shadow: none;
+}
+
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color, #e0e0e0);
+}
+
+/* Theme switch */
+.theme-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    margin-left: auto;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--border-color, #e0e0e0);
+    transition: background-color var(--dur-base, 240ms) ease;
+}
+
+.theme-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform var(--dur-base, 240ms) var(--ease-out, ease);
+}
+
+[data-theme="dark"] .theme-switch {
+    background: #ffffff;
+}
+
+[data-theme="dark"] .theme-switch::after {
+    background: #081316;
+    transform: translateX(16px);
+}
+
+.sidebar-theme .icon-moon,
+[data-theme="dark"] .sidebar-theme .icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .sidebar-theme .icon-moon {
+    display: block;
+}
+
+/* Profile: avatar with name, role underneath */
+.sidebar-profile {
+    padding: 8px;
+    color: var(--text-color);
+}
+
+.sidebar-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--text-color);
+    color: var(--bg-color);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.sidebar-profile-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-profile-text strong {
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sidebar-profile-text small {
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+.sidebar-profile .icon-chevron {
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    color: var(--secondary-text);
+    transition: transform var(--dur-fast, 150ms) ease;
+}
+
+.sidebar-profile:hover .icon-chevron {
+    transform: translateX(2px);
+}
+
+/* ============================================================================
+   MOBILE
+   ============================================================================ */
+
 @media (max-width: 768px) {
-    .menu-toggle {
-        position: absolute;
+    .menu-toggle,
+    .mail-button {
         top: 20px;
+    }
+
+    .menu-toggle {
         left: 20px;
     }
 
-    /* On non-dashboard pages, raise the hamburger above the page header */
-    body[data-page="laboratory"] .menu-toggle,
-    body[data-page="mail"] .menu-toggle,
-    body[data-page="profile"] .menu-toggle {
-        position: absolute;
-        z-index: 1001;
-        border-color: var(--text-color);
-    }
-
-    body[data-page="laboratory"] .menu-toggle i,
-    body[data-page="mail"] .menu-toggle i,
-    body[data-page="profile"] .menu-toggle i {
-        color: var(--text-color);
-    }
-
-    body[data-page="laboratory"] .menu-toggle:hover,
-    body[data-page="mail"] .menu-toggle:hover,
-    body[data-page="profile"] .menu-toggle:hover {
-        background: var(--hover-bg);
-        border-color: var(--text-color);
-    }
-    
-    /* Align mail button with hamburger menu in mobile */
     .mail-button {
-        top: 20px;
         right: 20px;
     }
-    
-    .dash-nav {
-        background-color: var(--nav-bg);
-        position: fixed;
-        top: -100%;
-        left: 0;
-        width: 100%;
-        height: 100px;
-        z-index: 1000;
-        padding: 0 0 0 5%;
-        box-shadow: 0 4px 20px var(--shadow);
-        transition: top 0.3s ease;
-        overflow-y: auto;
-        display: flex;
-        align-items: center;
-    }
 
-    .dash-nav.active {
-        top: 0;
-    }
-
-    .dash-nav nav {
-        position: static;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0;
-        gap: 15px;
-    }
-
-    .dash-nav img[src*="fsh_logo"] {
-        width: 55px;
-        height: 55px;
-        object-fit: contain;
-        content: url('../public/fsh_logo_colored.png');
-    }
-
-    .nav-right {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 15px;
-        padding-top: 0;
-        border-top: none;
-        border-left: 1px solid var(--hover-bg);
-        padding-left: 15px;
-        margin-left: auto;
-    }
-
-    #user-display {
-        font-size: 14px;
-        font-weight: 500;
-        text-align: center;
-        color: var(--text-color);
-    }
-
-    .profile-section {
-        flex-direction: column;
-        gap: 0;
-        align-items: center;
-        justify-content: space-between;
-        height: 58px;
-    }
-
-    .profile-label,
-    .theme-label {
-        display: block;
-        font-size: 11px;
-    }
-
-    .theme-toggle-container {
-        flex-direction: column;
-        gap: 0;
-        align-items: center;
-        justify-content: space-between;
-        height: 58px;
-    }
-
-    .theme-toggle-container .theme-toggle {
-        margin-top: 5px;
-    }
-
-    .profile-link {
-        width: 40px;
-        height: 40px;
-    }
-
-    .dashboard-container {
-        padding-top: 80px;
-        padding-left: 0;
+    /* Header buttons sit inside the dark header */
+    .lab-header,
+    .mail-header,
+    .profile-header {
+        padding-top: 84px;
     }
 }
 
-/* Prevent scrolling when menu is open */
 body.menu-open {
     overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dash-nav,
+    .dash-nav.active {
+        transition: visibility 0s;
+    }
 }

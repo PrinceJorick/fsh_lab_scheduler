@@ -1,48 +1,81 @@
 /* ============================================================================
-   TRANSITIONS.CSS — Smooth page fade with FSH logo
+   TRANSITIONS.CSS — Page-to-page continuity
+   Browsers with cross-document View Transitions keep the page header anchored
+   while content cross-fades; others get a short fade via transitions.js.
    ============================================================================ */
 
-#fsh-transition-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 1;
-    /* No transition by default — overlay snaps visible instantly on departure */
-    pointer-events: all;
+:root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-fast: 150ms;
+    --dur-base: 240ms;
+    --dur-page: 360ms;
 }
 
-#fsh-transition-overlay[data-theme-overlay="dark"] {
-    background: #1a1a1a;
+@view-transition {
+    navigation: auto;
 }
 
-/* Only apply the slow fade when we're fading OUT (arrival) */
-#fsh-transition-overlay.fsh-fading {
-    transition: opacity 0.55s ease;
+.lab-header,
+.mail-header,
+.profile-header {
+    view-transition-name: page-header;
 }
 
-#fsh-transition-overlay.fsh-out {
+::view-transition-old(root) {
+    animation: fsh-page-out var(--dur-fast) ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: fsh-page-in var(--dur-page) var(--ease-out) both;
+}
+
+::view-transition-group(page-header) {
+    animation-duration: var(--dur-page);
+    animation-timing-function: var(--ease-out);
+}
+
+/* Header stays put; only its text swaps, old copy leaves fast */
+::view-transition-old(page-header) {
+    animation: fsh-page-out 120ms ease-in both;
+}
+
+::view-transition-new(page-header) {
+    animation: fsh-fade-in-only var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes fsh-fade-in-only {
+    from { opacity: 0; }
+}
+
+@keyframes fsh-page-out {
+    to { opacity: 0; }
+}
+
+@keyframes fsh-page-in {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Fallback (no View Transitions): arrival fade on the page body */
+html:not(.fsh-vt) body {
+    animation: fsh-page-in var(--dur-page) var(--ease-out) both;
+}
+
+html.fsh-leaving body {
     opacity: 0;
-    pointer-events: none;
+    transition: opacity var(--dur-fast) ease-in;
 }
 
-/* ── Logo ── */
-#fsh-transition-overlay img {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    animation: fsh-pulse 1.2s ease-in-out infinite;
-}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(page-header),
+    ::view-transition-old(page-header),
+    ::view-transition-new(page-header),
+    html:not(.fsh-vt) body {
+        animation-duration: 1ms;
+    }
 
-#fsh-transition-overlay[data-theme-overlay="dark"] img {
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5))
-            drop-shadow(0 0 28px rgba(255, 255, 255, 0.25));
-}
-
-@keyframes fsh-pulse {
-    0%, 100% { opacity: 1;   transform: scale(1);    }
-    50%       { opacity: 0.4; transform: scale(0.88); }
+    html.fsh-leaving body {
+        transition: none;
+    }
 }

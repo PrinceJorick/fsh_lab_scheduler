@@ -63,16 +63,14 @@ async function updateNotificationBadge() {
         if (!data.success) return;
 
         const unreadCount = data.unreadCount || 0;
-        const badge       = document.getElementById('notification-badge');
-
-        if (badge) {
+        document.querySelectorAll('.notification-badge').forEach(badge => {
             if (unreadCount > 0) {
                 badge.textContent    = unreadCount > 99 ? '99+' : unreadCount;
                 badge.style.display  = 'flex';
             } else {
                 badge.style.display  = 'none';
             }
-        }
+        });
 
         // Only show toast if count INCREASED and this isn't the first time checking
         if (unreadCount > lastUnreadCount && lastUnreadCount >= 0) {
@@ -232,7 +230,7 @@ function showToastNotification(notification) {
 
 // Wait for badge element to be created before starting polling
 function waitForBadgeAndStart() {
-    const badge = document.getElementById('notification-badge');
+    const badge = document.querySelector('.notification-badge');
     if (badge) {
         startNotificationPolling();
     } else {

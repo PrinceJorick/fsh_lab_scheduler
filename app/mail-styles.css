@@ -2,86 +2,14 @@
    MAIL PAGE STYLES
    ============================================================================ */
 
-.mail-header {
-    background: linear-gradient(135deg, #081316 0%, #2a3a3f 100%);
-    color: white;
-    padding: 40px 5%;
-    margin-bottom: 0;
-}
-
-/* Add extra left padding on desktop to account for hamburger menu */
-@media (min-width: 769px) {
-    .mail-header {
-        padding-left: calc(60px + 44px + 20px); /* hamburger position + width + gap */
-    }
-}
-
-[data-theme="dark"] .mail-header {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
-}
-
-.mail-header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.mail-header-left {
-    flex: 1;
-}
-
-.mail-header-left h1 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    margin-bottom: 10px;
-    color: white;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.mail-header-left p {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 14px;
-}
-
-.mail-header-right {
-    flex-shrink: 0;
-}
-
-.mail-header-right .back-btn {
-    background: white;
-    color: #081316;
-    border: 2px solid white;
-    padding: 12px 24px;
-    border-radius: 50px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-}
-
-.mail-header-right .back-btn:hover {
-    background: transparent;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
 /* ============================================================================
    MAIL CONTAINER
    ============================================================================ */
 
 .mail-container {
-    max-width: 1200px;
+    /* .main-content already provides page padding */
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 40px 20px;
 }
 
 /* ============================================================================
@@ -547,28 +475,6 @@
    ============================================================================ */
 
 @media (max-width: 768px) {
-    .mail-header {
-        padding: 30px 5%;
-    }
-
-    .mail-header-content {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
-    }
-
-    .mail-header-right {
-        width: 100%;
-    }
-
-    .mail-header-right .back-btn {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .mail-container {
-        padding: 30px 15px;
-    }
 
     .mail-tabs {
         flex-direction: column;

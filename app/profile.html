@@ -15,32 +15,20 @@
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="stylesheet" href="transitions.css">
-        <link rel="stylesheet" href="refined.css">
         <script src="demo.js"></script>
-        <script src="feedback.js"></script>
     </head>
     <body>
     <script src="transitions.js"></script>
         <div class="dashboard-container">
             <header class="dash-nav">
-                <nav>
-                    <a href="dashboard.html" class="dashboard-brand" aria-label="Dashboard home"><img src="../public/fsh_logo_colored.png" alt="Fidelis Senior High logo"><span>FSH Lab Scheduler</span></a>
-                    <div class="nav-right">
-                        <p id="user-display"></p>
-                        <div class="profile-section">
-                            <a href="profile.html" class="profile-link" title="Profile">
-                                <svg class="nav-icon user-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" fill="none"><circle cx="50" cy="36" r="20" stroke="currentColor" stroke-width="7.5"/><path d="M10,84 C10,63 90,63 90,84" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/></svg>
-                            </a>
-                            <span class="profile-label">Profile</span>
-                        </div>
-                    </div>
-                </nav>
+                <nav></nav>
             </header>
 
             <div class="profile-header">
                 <div class="profile-header-content">
                     <div class="profile-header-left">
                         <h1>Profile Settings</h1>
+                        <p>Manage your account and security</p>
                     </div>
                     <div class="profile-header-right">
                         <button class="back-btn" onclick="goBackToDashboard()">
@@ -91,11 +79,11 @@
         </div>
 
         <!-- Change Password Modal -->
-        <div id="change-password-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="change-password-title" aria-hidden="true">
+        <div id="change-password-modal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 id="change-password-title">Change Password</h2>
-                    <button class="modal-close" type="button" aria-label="Close password dialog" onclick="closeChangePassword()">
+                    <h2>Change Password</h2>
+                    <button class="modal-close" onclick="closeChangePassword()">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>

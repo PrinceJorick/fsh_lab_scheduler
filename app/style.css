@@ -57,6 +57,12 @@ body {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Keyboard focus ring shared by every page */
+:focus-visible {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px;
+}
+
 .hidden {
     display: none !important;
 }
@@ -165,7 +171,8 @@ nav img[src*="fsh_logo"] {
 
 .toggle {
     display: inline-flex;
-    background: #9999; 
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
     border-radius: 30px;
     padding: 5px;
     margin-top: 10px;
@@ -176,19 +183,18 @@ nav img[src*="fsh_logo"] {
     min-width: 100px;
     padding: 10px 25px;
     font-size: clamp(13px, 1.5vw, 14px);
-    font-weight: 300;
+    font-weight: 400;
     background: transparent;
     border: none;
     cursor: pointer;
     border-radius: 25px;
-    color: var(--secondary-text);
+    color: var(--text-color);
     transition: all 0.3s ease; 
 }
 
 .toggle button:hover {
     background-color: var(--button-bg);
     color: var(--button-text);
-    font-weight: 300;
     transform: translateY(-1px);
 }
 
@@ -261,6 +267,17 @@ nav img[src*="fsh_logo"] {
     transition: color 0.3s ease;
 }
 
+.demo-link {
+    font-size: 14px;
+    color: var(--secondary-text);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.demo-link:hover {
+    color: var(--text-color);
+}
+
 .forgot-password-link:hover {
     color: var(--secondary-text);
 }
@@ -282,37 +299,6 @@ nav img[src*="fsh_logo"] {
 /* ============================================================================
    BUTTONS
    ============================================================================ */
-
-.google-btn {
-    width: 100%;
-    padding: 12px 24px;
-    background-color: var(--button-bg);
-    color: var(--button-text);
-    border: 1px solid transparent; 
-    border-radius: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    margin-top: 5px;
-    transition: all 0.3s ease;
-}
-
-.google-btn:hover {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    border: 1px solid var(--text-color); 
-    transform: translateY(-1px);
-}
-
-.google-btn img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-}
 
 .enter-btn {
     width: 100%;
@@ -368,12 +354,12 @@ nav img[src*="fsh_logo"] {
     opacity: 0.8;
 }
 
-/* Dark mode glow for index page nav logo */
+/* The colored logo sits on a light tile in dark mode so it stays legible */
 [data-theme="dark"] nav img[src*="fsh_logo"] {
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+    padding: 5px;
+    background: #ffffff;
+    border-radius: 12px;
 }
-
-/* Google Sign-In Button styles are handled in google-auth.css */
 
 /* ============================================================================
    BACK NAVIGATION
@@ -438,7 +424,6 @@ nav img[src*="fsh_logo"] {
     width: 100%;
     min-height: 100vh;
     background-color: var(--bg-color);
-    padding-top: 110px;
 }
 
 /* ============================================================================
@@ -520,16 +505,24 @@ nav img[src*="fsh_logo"] {
     border-radius: 30px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border-color);
+    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) ease;
     background: var(--card-bg);
 }
 
 .lab-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 10px 20px var(--shadow-hover);
+    transform: translateY(-4px);
+    border-color: transparent;
+    box-shadow: 0 12px 28px var(--shadow-hover);
+}
+
+.lab-card:active {
+    transform: translateY(-1px) scale(0.99);
+    transition-duration: var(--dur-fast);
 }
 
 .lab-image {
+    transition: transform 600ms var(--ease-out);
     height: 200px;
     width: 100%;
     background-color: var(--hover-bg);
@@ -537,8 +530,12 @@ nav img[src*="fsh_logo"] {
     object-fit: cover;
 }
 
+.lab-card:hover .lab-image {
+    transform: scale(1.04);
+}
+
 .lab-info {
-    padding: 25px;
+    padding: 20px 24px 24px;
 }
 
 .lab-info span {
@@ -550,7 +547,8 @@ nav img[src*="fsh_logo"] {
 
 .lab-info h3 {
     font-size: clamp(1.1rem, 2vw, 1.25rem);
-    margin-top: 8px;
+    letter-spacing: -0.01em;
+    margin-top: 6px;
     color: var(--text-color);
 }
 
@@ -559,77 +557,141 @@ nav img[src*="fsh_logo"] {
    ============================================================================ */
 
 /* ============================================================================
-   LABORATORY HEADER WITH RIGHT-ALIGNED BUTTON
+   PAGE HEADER — shared by laboratory, mail, profile and dashboard
    ============================================================================ */
 
-.lab-header {
-    background: linear-gradient(135deg, #081316 0%, #2a3a3f 100%);
-    color: white;
-    padding: 40px 5%;
-    margin-bottom: 40px;
+.lab-header,
+.mail-header,
+.profile-header {
+    color: #ffffff;
+    padding: 44px 5%;
+    margin-bottom: 0;
+    background:
+        radial-gradient(90% 160% at 100% 0%, rgba(86, 124, 132, 0.28) 0%, rgba(86, 124, 132, 0) 60%),
+        linear-gradient(180deg, #0d1d21 0%, #081316 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Add extra left padding on desktop to account for hamburger menu */
+[data-theme="dark"] .lab-header,
+[data-theme="dark"] .mail-header,
+[data-theme="dark"] .profile-header {
+    background:
+        radial-gradient(90% 160% at 100% 0%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(180deg, #161616 0%, #101010 100%);
+}
+
+/* Extra left padding on desktop for the hamburger menu */
 @media (min-width: 769px) {
-    .lab-header {
+    .lab-header,
+    .mail-header,
+    .profile-header {
         padding-left: calc(60px + 44px + 20px); /* hamburger position + width + gap */
+        padding-right: calc(60px + 50px + 20px); /* align with .main-content edge */
     }
 }
 
-.lab-header-content {
+.lab-header-content,
+.mail-header-content,
+.profile-header-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
     max-width: 1400px;
     margin: 0 auto;
 }
 
-.lab-header-left {
+.lab-header-left,
+.mail-header-left,
+.profile-header-left {
     flex: 1;
+    min-width: 0;
 }
 
-.lab-header-left h1 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    margin-bottom: 10px;
-    color: white;
+.lab-header-left h1,
+.mail-header-left h1,
+.profile-header-left h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    color: #ffffff;
+    text-wrap: balance;
 }
 
-.lab-header-left p {
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
-    color: rgba(255, 255, 255, 0.9);
+.lab-header-left p,
+.mail-header-left p,
+.profile-header-left p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.72);
     margin: 0;
 }
 
-.lab-header-right {
+.lab-header-right,
+.mail-header-right,
+.profile-header-right {
     flex-shrink: 0;
 }
 
-.lab-header-right .back-btn {
-    background: white;
+.lab-header-right .back-btn,
+.mail-header-right .back-btn,
+.profile-header-right .back-btn {
+    background: #ffffff;
     color: #081316;
-    border: 2px solid white;
-    padding: 12px 24px;
-    border-radius: 50px;
-    cursor: pointer;
-    font-size: 14px;
+    border: 1px solid #ffffff;
+    padding: 10px 20px;
     font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s ease;
     white-space: nowrap;
 }
 
-.lab-header-right .back-btn:hover {
-    background: transparent;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+.lab-header-right .back-btn:hover,
+.mail-header-right .back-btn:hover,
+.profile-header-right .back-btn:hover {
+    background: rgba(255, 255, 255, 0.88);
+    color: #081316;
+    border-color: transparent;
 }
 
-.lab-header-right .back-btn i {
-    font-size: 14px;
+.back-btn i {
+    font-size: 13px;
+    transition: transform var(--dur-base) var(--ease-out);
+}
+
+.back-btn:hover i {
+    transform: translateX(-3px);
+}
+
+@media (max-width: 768px) {
+    .lab-header,
+    .mail-header,
+    .profile-header {
+        padding: 32px 5%;
+    }
+
+    .lab-header-content,
+    .mail-header-content,
+    .profile-header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .lab-header-left,
+    .lab-header-right,
+    .mail-header-right,
+    .profile-header-left,
+    .profile-header-right {
+        width: 100%;
+    }
+
+    .lab-header-right .back-btn,
+    .mail-header-right .back-btn,
+    .profile-header-right .back-btn {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .calendar-container {
@@ -1328,10 +1390,6 @@ nav img[src*="fsh_logo"] {
         padding: 20px 5%;
     }
 
-    .dashboard-container {
-        padding-top: 80px;
-    }
-
     .calendar-container,
     .time-slots-container,
     .reservation-form,
@@ -1389,29 +1447,6 @@ nav img[src*="fsh_logo"] {
         gap: 10px;
     }
 
-    .lab-header {
-        padding: 30px 5%;
-    }
-
-    .lab-header-content {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
-    }
-
-    .lab-header-left {
-        width: 100%;
-    }
-
-    .lab-header-right {
-        width: 100%;
-    }
-
-    .lab-header-right .back-btn {
-        width: 100%;
-        justify-content: center;
-    }
-
     .reservation-header {
         flex-direction: column;
     }
@@ -1440,5 +1475,137 @@ nav img[src*="fsh_logo"] {
     #reset-password-view {
         max-width: 100%;
         padding: 0 10px;
+    }
+}
+/* ============================================================================
+   DEMO BANNER
+   ============================================================================ */
+
+.demo-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 8px 8px 20px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    box-shadow: 0 8px 24px var(--shadow-hover);
+    font-size: 13px;
+}
+
+body.demo-active {
+    padding-bottom: 80px;
+}
+
+.demo-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--secondary-text);
+}
+
+.demo-controls select,
+.demo-controls button {
+    padding: 6px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.demo-controls button:hover {
+    background: var(--button-bg);
+    color: var(--button-text);
+}
+
+/* ============================================================================
+   MICROINTERACTIONS
+   ============================================================================ */
+
+::selection {
+    background: var(--text-color);
+    color: var(--bg-color);
+}
+
+/* Pressed feedback on every primary control */
+.enter-btn:active,
+.back-btn:active,
+.toggle button:active,
+.time-slot:active,
+.calendar-day:not(.past):active,
+.demo-controls button:active,
+.menu-toggle:active,
+.mail-button:active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-fast);
+}
+
+/* Dashboard cards arrive as a list (total stagger capped at 240ms) */
+.lab-grid .lab-card {
+    animation: fsh-rise var(--dur-page) var(--ease-out) both;
+}
+
+.lab-grid .lab-card:nth-child(2) { animation-delay: 60ms; }
+.lab-grid .lab-card:nth-child(3) { animation-delay: 120ms; }
+.lab-grid .lab-card:nth-child(4) { animation-delay: 180ms; }
+.lab-grid .lab-card:nth-child(n+5) { animation-delay: 240ms; }
+
+@keyframes fsh-rise {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+/* Login views swap with a short fade instead of a hard cut */
+#selection-view,
+#login-view,
+#signup-view,
+#signup-verify-view,
+#signup-password-view,
+#forgot-password-view,
+#otp-view,
+#reset-password-view {
+    animation: fsh-fade-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes fsh-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .demo-banner {
+        padding: 6px 6px 6px 14px;
+        gap: 8px;
+    }
+
+    .demo-banner > span,
+    .demo-controls label {
+        display: none;
+    }
+
+    .demo-banner::before {
+        content: "Demo";
+        font-weight: 600;
     }
 }

@@ -1,213 +1,140 @@
 // ============================================================================
-// SIDEBAR-NAV.JS - Pull Tab Sidebar Navigation + Dark Mode Toggle
+// SIDEBAR-NAV.JS — Shared sidebar, menu button, theme switch, notifications
+// Builds the sidebar on every signed-in page so all pages stay identical.
 // ============================================================================
+
+const ICONS = {
+    menu:     '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    home:     '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+    bell:     '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon:     '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    chevron:  '<path d="m9 18 6-6-6-6"/>'
+};
+
+function icon(name, extraClass = '') {
+    return `<svg class="icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Detect current page by DOM so it works where .html is stripped from URLs
+    const page = document.querySelector('.lab-grid') ? 'dashboard'
+        : document.querySelector('.mail-container') ? 'mail'
+        : document.querySelector('.settings-page') ? 'settings'
+        : document.querySelector('.profile-container') ? 'profile'
+        : document.querySelector('.lab-header') ? 'laboratory'
+        : '';
+    if (page) document.body.setAttribute('data-page', page);
+
+    buildSidebar(page);
     initializeSidebar();
-    initializeDarkMode();
     initializeMailButton();
-    
-    // Detect current page by DOM elements instead of pathname,
-    // so it works on Cloudflare Pages where .html is stripped from URLs.
-    if (document.querySelector('.lab-header')) {
-        document.body.setAttribute('data-page', 'laboratory');
-    } else if (document.querySelector('.mail-container')) {
-        document.body.setAttribute('data-page', 'mail');
-    } else if (document.querySelector('.profile-container')) {
-        document.body.setAttribute('data-page', 'profile');
-    } else if (document.querySelector('.lab-grid')) {
-        document.body.setAttribute('data-page', 'dashboard');
-    }
 });
 
+function buildSidebar(page) {
+    const nav = document.querySelector('.dash-nav nav');
+    if (!nav) return;
+
+    const email = localStorage.getItem('fsh_user_email') || '';
+    const role  = localStorage.getItem('fsh_user_role') || '';
+    const name  = email.split('@')[0] || 'Account';
+    const initials = name.split(/[._-]/).filter(Boolean).slice(0, 2).map(part => part[0]).join('') || name[0];
+    const current = target => page === target ? ' aria-current="page"' : '';
+
+    nav.setAttribute('aria-label', 'Main');
+    nav.innerHTML = `
+        <div class="sidebar">
+            <a class="sidebar-brand" href="dashboard.html">
+                <img class="sidebar-logo" src="../public/fsh_logo_colored.png" alt="">
+                <span>FSH Lab<br>Scheduler</span>
+            </a>
+            <ul class="sidebar-links">
+                <li><a class="sidebar-link" href="dashboard.html"${current('dashboard')}>${icon('home')}Dashboard</a></li>
+                <li><a class="sidebar-link" href="mail.html"${current('mail')}>${icon('bell')}Notifications<span class="notification-badge"></span></a></li>
+                <li><a class="sidebar-link" href="settings.html"${current('settings')}>${icon('settings')}Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-theme">
+                    ${icon('sun', 'icon-sun')}${icon('moon', 'icon-moon')}
+                    <span class="sidebar-theme-label">Dark mode</span>
+                    <span class="theme-switch" aria-hidden="true"></span>
+                </button>
+                <a class="sidebar-profile" href="profile.html"${current('profile')}>
+                    <span class="sidebar-avatar" aria-hidden="true"></span>
+                    <span class="sidebar-profile-text">
+                        <strong></strong>
+                        <small></small>
+                    </span>
+                    ${icon('chevron', 'icon-chevron')}
+                </a>
+            </div>
+        </div>`;
+    // textContent keeps user-provided values out of the HTML parser
+    nav.querySelector('.sidebar-avatar').textContent = initials;
+    nav.querySelector('.sidebar-profile-text strong').textContent = name;
+    nav.querySelector('.sidebar-profile-text small').textContent = role;
+
+    const themeButton = nav.querySelector('.sidebar-theme');
+    themeButton.addEventListener('click', toggleTheme);
+    const syncTheme = () => themeButton.setAttribute('aria-pressed', String(window.fshTheme?.current() === 'dark'));
+    window.addEventListener('fsh-theme-change', syncTheme);
+    syncTheme();
+}
+
 function initializeSidebar() {
-    // The refreshed layout uses an always-visible, responsive top navigation.
-    if (document.querySelector('.dash-nav')) return;
-    // Create hamburger button
+    const dashNav = document.querySelector('.dash-nav');
+    if (!dashNav) return;
+
     const menuToggle = document.createElement('button');
+    menuToggle.type = 'button';
     menuToggle.className = 'menu-toggle';
-    menuToggle.setAttribute('aria-label', 'Toggle Menu');
-    
-    // Add hamburger icon
-    menuToggle.innerHTML = `<i class="fas fa-bars"></i>`;
-    
-    // Create overlay
+    menuToggle.setAttribute('aria-label', 'Open menu');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.innerHTML = icon('menu');
+
     const overlay = document.createElement('div');
     overlay.className = 'sidebar-overlay';
-    
-    // Insert elements into DOM - hamburger goes in dashboard-container, overlay in body
-    const dashboardContainer = document.querySelector('.dashboard-container');
-    if (dashboardContainer) {
-        dashboardContainer.insertBefore(menuToggle, dashboardContainer.firstChild);
-    } else {
-        document.body.insertBefore(menuToggle, document.body.firstChild);
-    }
+
+    const container = document.querySelector('.dashboard-container') || document.body;
+    container.insertBefore(menuToggle, container.firstChild);
     document.body.insertBefore(overlay, document.body.firstChild);
-    
-    const dashNav = document.querySelector('.dash-nav');
-    
-    // Toggle sidebar function
-    function toggleSidebar() {
-        const isActive = dashNav.classList.contains('active');
-        
-        if (isActive) {
-            closeSidebar();
-        } else {
-            openSidebar();
-        }
+
+    function setOpen(open) {
+        dashNav.classList.toggle('active', open);
+        overlay.classList.toggle('active', open);
+        document.body.classList.toggle('menu-open', open);
+        menuToggle.classList.toggle('active', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        if (open) dashNav.querySelector('a, button')?.focus();
+        else if (dashNav.contains(document.activeElement)) menuToggle.focus({ preventScroll: true });
     }
-    
-    function openSidebar() {
-        dashNav.classList.add('active');
-        overlay.classList.add('active');
-        document.body.classList.add('menu-open');
-        menuToggle.classList.add('active');
-        
-        // Keep hamburger icon - don't change to X
-    }
-    
-    function closeSidebar() {
-        dashNav.classList.remove('active');
-        overlay.classList.remove('active');
-        document.body.classList.remove('menu-open');
-        menuToggle.classList.remove('active');
-        
-        // Keep hamburger icon
-    }
-    
-    // Event listeners
-    menuToggle.addEventListener('click', toggleSidebar);
-    overlay.addEventListener('click', closeSidebar);
-    
-    // Close sidebar when clicking on navigation links (except profile link)
-    const navLinks = dashNav.querySelectorAll('a:not(.profile-link)');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            // Small delay to allow navigation to occur
-            setTimeout(closeSidebar, 100);
-        });
-    });
-    
-    // Close sidebar on escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && dashNav.classList.contains('active')) {
-            closeSidebar();
-        }
-    });
-}
 
-// ============================================================================
-// DARK MODE FUNCTIONALITY
-// ============================================================================
-
-function initializeDarkMode() {
-    createThemeToggle();
-    window.addEventListener('fsh-theme-change', updateThemeToggle);
-    updateThemeToggle();
-}
-
-function updateThemeToggle() {
-    const dark = window.fshTheme?.current() === 'dark';
-    document.querySelectorAll('.theme-toggle').forEach(button => {
-        button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-        button.setAttribute('aria-pressed', String(dark));
-        button.title = window.fshTheme?.isAutomatic() ? 'Following device appearance' : 'Appearance set manually';
-        const icon = button.querySelector('i');
-        if (icon) icon.className = `fas ${dark ? 'fa-moon' : 'fa-sun'}`;
-    });
-}
-
-function createThemeToggle() {
-    // Get all nav-right containers (both desktop sidebar and mobile)
-    const navRightContainers = document.querySelectorAll('.nav-right');
-    
-    navRightContainers.forEach(container => {
-        // Create theme toggle container
-        const themeContainer = document.createElement('div');
-        themeContainer.className = 'theme-toggle-container';
-        
-        // Create the toggle switch
-        const themeToggle = document.createElement('button');
-        themeToggle.className = 'theme-toggle';
-        themeToggle.type = 'button';
-        themeToggle.setAttribute('aria-label', 'Toggle Dark Mode');
-        
-        // Read current active theme from the DOM (already set by initializeDarkMode)
-        const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        
-        // Just the slider with icon inside - no side icons
-        themeToggle.innerHTML = `
-            <div class="theme-toggle-slider">
-                <i class="fas ${activeTheme === 'dark' ? 'fa-moon' : 'fa-sun'}"></i>
-            </div>
-        `;
-        
-        // Create label
-        const themeLabel = document.createElement('span');
-        themeLabel.className = 'theme-label';
-        themeLabel.textContent = 'Theme';
-        
-        // Append elements
-        themeContainer.appendChild(themeToggle);
-        themeContainer.appendChild(themeLabel);
-        
-        // Insert AFTER profile section (not before)
-        const profileSection = container.querySelector('.profile-section');
-        if (profileSection) {
-            profileSection.parentNode.insertBefore(themeContainer, profileSection.nextSibling);
-        } else {
-            container.appendChild(themeContainer);
-        }
-        
-        // Add click handler
-        themeToggle.addEventListener('click', toggleTheme);
+    menuToggle.addEventListener('click', () => setOpen(!dashNav.classList.contains('active')));
+    overlay.addEventListener('click', () => setOpen(false));
+    dashNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+    // Back/forward cache can restore the page with the menu still open
+    window.addEventListener('pageshow', e => { if (e.persisted) setOpen(false); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && dashNav.classList.contains('active')) setOpen(false);
     });
 }
 
 function toggleTheme() {
-    const currentTheme = window.fshTheme?.current();
-    window.fshTheme?.set(currentTheme === 'dark' ? 'light' : 'dark');
+    window.fshTheme?.set(window.fshTheme.current() === 'dark' ? 'light' : 'dark');
 }
 
-// Make function globally available
 window.toggleTheme = toggleTheme;
 
-// ============================================================================
-// MAIL BUTTON FUNCTIONALITY
-// ============================================================================
-
+// Notifications button on the dashboard header
 function initializeMailButton() {
-    // Use a DOM check instead of pathname so this works on Cloudflare Pages
-    // where URLs don't have .html (e.g. /dashboard instead of /dashboard.html).
-    // .lab-grid is unique to dashboard.html so it's a reliable signal.
-    const isDashboard = !!document.querySelector('.lab-grid');
-    if (!isDashboard) {
-        return;
-    }
-    
-    // Create mail button
+    if (!document.querySelector('.lab-grid')) return;
+
     const mailButton = document.createElement('a');
     mailButton.href = 'mail.html';
     mailButton.className = 'mail-button';
     mailButton.setAttribute('aria-label', 'Notifications');
-    mailButton.setAttribute('title', 'Notifications');
-    
-    mailButton.innerHTML = `
-        <svg class="nav-icon mail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" fill="none">
-            <rect x="12" y="28" width="76" height="50" rx="6" stroke="currentColor" stroke-width="6"/>
-            <polyline points="12,28 50,58 88,28" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
-        </svg>
-        <span class="notification-badge" id="notification-badge">0</span>
-    `;
-    
-    // Insert button into DOM
-    document.querySelector('.dash-nav .nav-right')?.appendChild(mailButton);
+    mailButton.title = 'Notifications';
+    mailButton.innerHTML = `${icon('bell')}<span class="notification-badge" id="notification-badge"></span>`;
+    document.body.insertBefore(mailButton, document.body.firstChild);
 }
-
-// Make functions globally available
-window.toggleSidebar = function() {
-    const menuToggle = document.querySelector('.menu-toggle');
-    if (menuToggle) {
-        menuToggle.click();
-    }
-};

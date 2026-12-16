@@ -1,83 +1,13 @@
 /* ============================================================================
-   PROFILE PAGE HEADER WITH RIGHT-ALIGNED BUTTON
+   PROFILE PAGE STYLES (header lives in style.css)
    ============================================================================ */
-
-/* Ensure CSS variables from main style.css are used */
-.profile-header {
-    background: linear-gradient(135deg, #081316 0%, #2a3a3f 100%);
-    color: white;
-    padding: 40px 5%;
-    margin-bottom: 0;
-}
-
-/* Add extra left padding on desktop to account for hamburger menu */
-@media (min-width: 769px) {
-    .profile-header {
-        padding-left: calc(60px + 44px + 20px); /* hamburger position + width + gap */
-    }
-}
-
-[data-theme="dark"] .profile-header {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
-}
-
-.profile-header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.profile-header-left {
-    flex: 1;
-}
-
-.profile-header-left h1 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    margin-bottom: 0;
-    color: white;
-}
-
-.profile-header-right {
-    flex-shrink: 0;
-}
-
-.profile-header-right .back-btn {
-    background: white;
-    color: #081316;
-    border: 2px solid white;
-    padding: 12px 24px;
-    border-radius: 50px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s ease;
-    white-space: nowrap;
-}
-
-.profile-header-right .back-btn:hover {
-    background: transparent;
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.profile-header-right .back-btn i {
-    font-size: 14px;
-}
 
 .profile-container {
     max-width: 800px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    padding: 40px 0;
+    gap: 24px;
 }
 
 /* ============================================================================
@@ -136,15 +66,10 @@
 
 .settings-card {
     background: var(--card-bg);
+    border: 1px solid var(--border-color);
     border-radius: 20px;
-    padding: 30px;
+    padding: 28px 30px;
     box-shadow: 0 4px 20px var(--shadow);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.settings-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 30px var(--shadow-hover);
 }
 
 .settings-card h3 {
@@ -174,7 +99,7 @@
 .logout-btn {
     width: 100%;
     padding: 12px 24px;
-    border: 1px solid #081316;
+    border: 1px solid var(--button-bg);
     border-radius: 50px;
     cursor: pointer;
     font-size: 14px;
@@ -183,30 +108,121 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    transition: all 0.3s ease;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
 
 .change-password-btn {
-    background: #081316;
-    color: white;
+    background: var(--button-bg);
+    color: var(--button-text);
 }
 
-.change-password-btn:hover {
-    background: white;
-    color: #081316;
-    transform: translateY(-2px);
+.change-password-btn:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-color);
+}
+
+.change-password-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .logout-btn {
-    background: white;
-    color: #ff4d4d;
-    border: 1px solid #ff4d4d;
+    background: transparent;
+    color: #dc2626;
+    border: 1px solid #dc2626;
 }
 
 .logout-btn:hover {
-    background: #ff4d4d;
+    background: #dc2626;
     color: white;
-    transform: translateY(-2px);
+}
+
+.change-password-btn:active:not(:disabled),
+.logout-btn:active {
+    transform: scale(0.98);
+}
+
+/* ============================================================================
+   SETTINGS PAGE
+   ============================================================================ */
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.segmented {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 50px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-color);
+}
+
+.segmented label {
+    position: relative;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 14px;
+    color: var(--secondary-text);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+    background: var(--button-bg);
+    color: var(--button-text);
+}
+
+.segmented label:has(input:focus-visible) {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px;
+}
+
+.settings-status {
+    font-size: 14px;
+    color: var(--secondary-text);
+}
+
+.settings-status strong {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.settings-btn {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid var(--button-bg);
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.settings-btn:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-color);
+}
+
+.settings-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.settings-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* ============================================================================
@@ -364,32 +380,6 @@
    ============================================================================ */
 
 @media (max-width: 768px) {
-    .profile-header {
-        padding: 30px 5%;
-    }
-
-    .profile-header-content {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
-    }
-
-    .profile-header-left {
-        width: 100%;
-    }
-
-    .profile-header-right {
-        width: 100%;
-    }
-
-    .profile-header-right .back-btn {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .profile-container {
-        padding: 0 20px;
-    }
 
     .profile-card {
         padding: 30px 20px;
