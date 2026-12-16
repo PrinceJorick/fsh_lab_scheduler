@@ -10,7 +10,8 @@ const ICONS = {
     settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
     moon:     '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-    chevron:  '<path d="m9 18 6-6-6-6"/>'
+    chevron:  '<path d="m9 18 6-6-6-6"/>',
+    close:    '<path d="M18 6 6 18M6 6l12 12"/>'
 };
 
 function icon(name, extraClass = '') {
@@ -45,10 +46,13 @@ function buildSidebar(page) {
     nav.setAttribute('aria-label', 'Main');
     nav.innerHTML = `
         <div class="sidebar">
-            <a class="sidebar-brand" href="dashboard.html">
-                <img class="sidebar-logo" src="../public/fsh_logo_colored.png" alt="">
-                <span>FSH Lab<br>Scheduler</span>
-            </a>
+            <div class="sidebar-top">
+                <a class="sidebar-brand" href="dashboard.html">
+                    <img class="sidebar-logo" src="../public/fsh_logo_colored.png" alt="">
+                    <span>FSH Lab<br>Scheduler</span>
+                </a>
+                <button type="button" class="sidebar-close" aria-label="Close menu">${icon('close')}</button>
+            </div>
             <ul class="sidebar-links">
                 <li><a class="sidebar-link" href="dashboard.html"${current('dashboard')}>${icon('home')}Dashboard</a></li>
                 <li><a class="sidebar-link" href="mail.html"${current('mail')}>${icon('bell')}Notifications<span class="notification-badge"></span></a></li>
@@ -100,18 +104,20 @@ function initializeSidebar() {
     container.insertBefore(menuToggle, container.firstChild);
     document.body.insertBefore(overlay, document.body.firstChild);
 
-    function setOpen(open) {
+    function setOpen(open, fromKeyboard = false) {
         dashNav.classList.toggle('active', open);
         overlay.classList.toggle('active', open);
         document.body.classList.toggle('menu-open', open);
         menuToggle.classList.toggle('active', open);
         menuToggle.setAttribute('aria-expanded', String(open));
-        if (open) dashNav.querySelector('a, button')?.focus();
+        // Move focus in only for keyboard users; pointer users get no stray focus ring
+        if (open && fromKeyboard) dashNav.querySelector('.sidebar-link')?.focus({ preventScroll: true });
         else if (dashNav.contains(document.activeElement)) menuToggle.focus({ preventScroll: true });
     }
 
-    menuToggle.addEventListener('click', () => setOpen(!dashNav.classList.contains('active')));
+    menuToggle.addEventListener('click', e => setOpen(!dashNav.classList.contains('active'), e.detail === 0));
     overlay.addEventListener('click', () => setOpen(false));
+    dashNav.querySelector('.sidebar-close')?.addEventListener('click', () => setOpen(false));
     dashNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
     // Back/forward cache can restore the page with the menu still open
     window.addEventListener('pageshow', e => { if (e.persisted) setOpen(false); });

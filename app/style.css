@@ -1642,21 +1642,32 @@ body.demo-active {
         min-height: 100svh;
     }
 
+    /* Photo sits below the logo, framed (not cropped to a thin strip) */
     .image-container {
         flex: none;
         width: 100%;
-        height: 34svh;
-        padding: 0;
+        height: auto;
+        padding: 96px 20px 0;
     }
 
     .image-container img {
-        border-radius: 0 0 28px 28px;
+        display: block;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        max-height: 46svh;
+        object-fit: cover;
+        object-position: 50% 45%;
+        border-radius: 24px;
     }
 
     .content {
         flex: none;
         min-height: auto;
         justify-content: flex-start;
-        padding: 40px 24px 56px;
+        padding: 32px 24px 56px;
+    }
+
+    nav {
+        background: var(--bg-color);
     }
 }
